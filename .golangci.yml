@@ -15,6 +15,10 @@ linters:
     - misspell
     - revive
     - gosec
+    - gocritic
+    - gocyclo
+    - godot
+    - unparam
 
 linters-settings:
   errcheck:
@@ -26,6 +30,12 @@ linters-settings:
       - name: error-return
       - name: error-strings
       - name: error-naming
+      - name: exported
+      - name: package-comments
+  gocyclo:
+    min-complexity: 15
+  godot:
+    scope: declarations
 
 issues:
   exclude-use-default: false

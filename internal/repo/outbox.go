@@ -9,6 +9,7 @@ import (
 	"github.com/google/uuid"
 )
 
+// OutboxEntry represents a pending event in the outbox table.
 type OutboxEntry struct {
 	ID          string
 	EventType   string
@@ -17,8 +18,10 @@ type OutboxEntry struct {
 	ProcessedAt *time.Time
 }
 
+// OutboxRepo manages outbox entries.
 type OutboxRepo struct{}
 
+// InsertMut creates a mutation to insert an outbox entry.
 func (r *OutboxRepo) InsertMut(entry OutboxEntry) *contracts.Mutation {
 	return &contracts.Mutation{
 		Table:  "outbox",
@@ -27,10 +30,15 @@ func (r *OutboxRepo) InsertMut(entry OutboxEntry) *contracts.Mutation {
 	}
 }
 
+// OutboxMuts creates mutations for all domain events.
 func (r *OutboxRepo) OutboxMuts(order *domain.Order, eventTime time.Time) []*contracts.Mutation {
 	var muts []*contracts.Mutation
 	for _, event := range order.Events.Events() {
-		payload, _ := json.Marshal(event)
+		payload, err := json.Marshal(event)
+		if err != nil {
+			// Skip events that cannot be marshaled
+			continue
+		}
 		entry := OutboxEntry{
 			ID:        uuid.New().String(),
 			EventType: event.EventType(),

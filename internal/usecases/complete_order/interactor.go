@@ -1,3 +1,4 @@
+// Package complete_order implements order completion use case.
 package complete_order
 
 import (
@@ -8,18 +9,22 @@ import (
 	"time"
 )
 
+// Request contains parameters for completing an order.
 type Request struct {
 	OrderID domain.OrderID
 }
 
+// Interactor executes the complete order use case.
 type Interactor struct {
 	repo contracts.OrderRepository
 }
 
+// NewInteractor creates a new complete order interactor.
 func NewInteractor(repo contracts.OrderRepository) *Interactor {
 	return &Interactor{repo: repo}
 }
 
+// Execute completes an order and returns a mutation plan.
 func (uc *Interactor) Execute(ctx context.Context, req *Request) (*contracts.Plan, error) {
 	order, err := uc.repo.Retrieve(ctx, req.OrderID)
 	if err != nil {
